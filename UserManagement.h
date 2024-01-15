@@ -3,6 +3,9 @@
 
 #include <vector>
 #include <string>
+#include <list>
+#include <stack>
+#include <queue>
 #include <iostream>
 using namespace std;
 
@@ -13,8 +16,8 @@ struct User {
     string role;
 };
 
-void userSignUp(std::vector<User>& users, const string& username, const string& password, const string& role) {
-    // Implementation for userSignUp
+// Function to sign up a new user
+void userSignUp(vector<User>& users, const string& username, const string& password, const string& role) {
     // Ensure username uniqueness
     for (const User& user : users) {
         if (user.username == username) {
@@ -34,8 +37,8 @@ void userSignUp(std::vector<User>& users, const string& username, const string& 
     cout << "User registration successful!\n";
 }
 
-bool userLogin(const std::vector<User>& users, const string& username, const string& password) {
-    // Implementation for userLogin
+// Function to check user login credentials
+bool userLogin(const vector<User>& users, const string& username, const string& password) {
     for (const User& user : users) {
         if (user.username == username && user.password == password) {
             return true; // Login successful

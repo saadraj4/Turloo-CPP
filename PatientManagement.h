@@ -5,20 +5,25 @@
 #include <string>
 #include <iostream>
 #include <algorithm>
+#include <list>
+#include <stack>
+#include <queue>
 using namespace std;
 
+// Structure to represent Patient information
 struct Patient
 {
-    int patientID;
+    string patientID;
     string Fname;
     string Lname;
     string contactDetails;
     string medicalHistory;
 };
 
-void addPatient(vector<Patient> &patients, int id, const string &Fname, const string &Lname, const string &contactDetails, const string &medicalHistory)
+// Function to add a new patient to the vector
+void addPatient(vector<Patient> &patients, const string id, const string &Fname, const string &Lname, const string &contactDetails, const string &medicalHistory)
 {
-    // Implementation for addPatient
+    // Create a new Patient instance
     Patient newPatient;
     newPatient.patientID = id;
     newPatient.Fname = Fname;
@@ -26,15 +31,18 @@ void addPatient(vector<Patient> &patients, int id, const string &Fname, const st
     newPatient.contactDetails = contactDetails;
     newPatient.medicalHistory = medicalHistory;
 
+    // Add the new Patient to the vector
     patients.push_back(newPatient);
     cout << "Patient added successfully!\n";
 }
 
-void updatePatient(vector<Patient> &patients, int patientID, const string &updatedFirstName, const string &updatedLastName, const string &updatedContact, const string &updatedDetails)
+// Function to update patient details
+void updatePatient(vector<Patient> &patients, const string patientID, const string &updatedFirstName, const string &updatedLastName, const string &updatedContact, const string &updatedDetails)
 {
-    // Implementation for updatePatient
+    // Iterate through the patients vector
     for (Patient &patient : patients)
     {
+        // Check if the patient with the specified ID is found
         if (patient.patientID == patientID)
         {
             // Update patient details
@@ -49,12 +57,14 @@ void updatePatient(vector<Patient> &patients, int patientID, const string &updat
     }
 }
 
-void removePatient(vector<Patient> &patients, int patientID)
+// Function to remove a patient from the vector
+void removePatient(vector<Patient> &patients, const string patientID)
 {
-    // Implementation for removePatient
+    // Use remove_if and erase to remove the patient with the specified ID
     auto it = remove_if(patients.begin(), patients.end(), [patientID](const Patient &patient)
                         { return patient.patientID == patientID; });
 
+    // Check if the patient was found and removed
     if (it != patients.end())
     {
         patients.erase(it, patients.end());
@@ -66,26 +76,33 @@ void removePatient(vector<Patient> &patients, int patientID)
     }
 }
 
-void searchPatient(vector<Patient> &patients, int patientID)
+// Function to search for a patient by ID
+void searchPatient(vector<Patient> &patients, const string patientID)
 {
-    // Implementation for searchPatient
+    // Iterate through the patients vector
     for (Patient &patient : patients)
     {
+        // Check if the patient with the specified ID is found
         if (patient.patientID == patientID)
         {
+            // Print patient details
             cout << "Patient ID: " << patient.patientID << endl;
             cout << "First Name: " << patient.Fname << endl;
             cout << "Last Name: " << patient.Lname << endl;
             cout << "Contact Details: " << patient.contactDetails << endl;
             cout << "Medical History: " << patient.medicalHistory << endl;
+            return;
         }
-        
     }
+
+    // If the loop completes without returning, the patient was not found
+    cout << "Patient not found.\n";
 }
 
-bool patientExists(const vector<Patient> &patients, int patientID)
+// Function to check if a patient with a given ID exists
+bool patientExists(const vector<Patient> &patients, const string patientID)
 {
-    // Check if a patient with the given ID exists in the vector
+    // Use any_of to check if a patient with the specified ID exists
     return any_of(patients.begin(), patients.end(), [patientID](const Patient &patient)
                   { return patient.patientID == patientID; });
 }

@@ -1,10 +1,14 @@
 #include <iostream>
 #include <vector>
+#include <list>
+#include <stack>
+#include <queue>
 #include "UserManagement.h"
 #include "PatientManagement.h"
 #include "PrescriptionManagement.h"
 #include "MedicationManagement.h"
 #include "Reporting.h"
+#include "users.h"
 #include "FileHandling.h"
 
 using namespace std;
@@ -16,17 +20,26 @@ void displayPatientManagementMenu();
 void displayPrescriptionManagementMenu();
 void displayMedicationManagementMenu();
 void displayReportingMenu();
+void clearScreen()
+{
+    // ANSI escape code to clear screen
+    cout << "\033[2J\033[H";
+}
 
 int main()
 {
-    vector<User> users;
+    vector<User> user; 
     vector<Patient> patients;
     vector<Prescription> prescriptions;
     vector<Medication> medications;
+    users userManager;
+    list<Patient> patient;
+    stack<Prescription> prescription;
+    list<Medication> medication;
 
     bool isLoggedIn = false; // Flag to track user login status
     int mainMenuChoice;
-    loadDataFromFile(users, patients, prescriptions, medications);
+    loadDataFromFile(user, patients, prescriptions, medications);
 
     do
     {
@@ -37,7 +50,7 @@ int main()
             cin >> mainMenuChoice;
 
             string username, password, role;
-
+            clearScreen();
             switch (mainMenuChoice)
             {
             case 1: // Signup
@@ -48,8 +61,9 @@ int main()
                 cin >> password;
                 cout << "Enter Role: ";
                 cin >> role;
-                userSignUp(users, username, password, role);
-                saveDataToFile(users, patients, prescriptions, medications);
+                clearScreen();
+                userSignUp(user, username, password, role);
+                saveDataToFile(user, patients, prescriptions, medications);
 
                 break;
             case 2: // Log In
@@ -58,7 +72,8 @@ int main()
                 cin >> username;
                 cout << "Enter password: ";
                 cin >> password;
-                if (userLogin(users, username, password))
+                clearScreen();
+                if (userLogin(user, username, password))
                 {
                     cout << "Login successful!\n";
                     isLoggedIn = true; // Set login status to true
@@ -73,13 +88,16 @@ int main()
                 break;
             default:
                 cout << "Invalid choice. Please try again.\n";
+                clearScreen();
             }
         }
         else
         {
             // Display main menu after successful login
             displayMainMenu(isLoggedIn);
+            
             cin >> mainMenuChoice;
+            clearScreen();
 
             switch (mainMenuChoice)
             {
@@ -89,6 +107,7 @@ int main()
                 {
                     displayPatientManagementMenu();
                     cin >> patientSubMenuChoice;
+                    clearScreen();
 
                     switch (patientSubMenuChoice)
                     {
@@ -96,7 +115,7 @@ int main()
                         // Add Patient
                         {
                             string firstName, lastName, phoneNumber, notes;
-                            int id;
+                            string id;
                             cout << "Enter patient ID: ";
                             cin >> id;
                             cout << "Enter patient's first name: ";
@@ -107,16 +126,17 @@ int main()
                             cin >> phoneNumber;
                             cout << "Enter additional notes: ";
                             cin >> notes;
+                            clearScreen();
 
                             addPatient(patients, id, firstName, lastName, phoneNumber, notes);
-                            saveDataToFile(users, patients, prescriptions, medications);
+                            saveDataToFile(user, patients, prescriptions, medications);
                         }
                         break;
 
                     case 2:
                         // Update Patient
                         {
-                            int patientId;
+                            string patientId;
                             cout << "Enter patient ID to update: ";
                             cin >> patientId;
 
@@ -134,10 +154,11 @@ int main()
                                 cin >> updatedContact;
                                 cout << "Enter updated details: ";
                                 cin >> updatedDetails;
+                                clearScreen();
 
                                 // Update patient information
                                 updatePatient(patients, patientId, updatedFirstName, updatedLastName, updatedContact, updatedDetails);
-                                saveDataToFile(users, patients, prescriptions, medications);
+                                saveDataToFile(user, patients, prescriptions, medications);
                             }
                         }
 
@@ -146,15 +167,16 @@ int main()
                     case 3:
                         // Remove Patient
                         {
-                            int patientId;
+                            string patientId;
                             cout << "Enter patient ID to remove: ";
                             cin >> patientId;
+                            clearScreen();
 
                             // Check if patient exists
                             if (patientExists(patients, patientId))
                             {
                                 removePatient(patients, patientId);
-                                saveDataToFile(users, patients, prescriptions, medications);
+                                saveDataToFile(user, patients, prescriptions, medications);
                             }
                             else
                             {
@@ -162,38 +184,41 @@ int main()
                             }
                         }
                         break;
-                    
-                    case 4:
-                        {
-                            int patientId;
-                            cout << "Enter patient ID to search: ";
-                            cin >> patientId;
 
-                            // Check if patient exists
-                            if (patientExists(patients, patientId))
-                            {
-                                searchPatient(patients, patientId);
-                            }
-                            else
-                            {
-                                cout << "Patient not found.\n";
-                            }
+                    case 4:
+                    {
+                        string patientId;
+                        cout << "Enter patient ID to search: ";
+                        cin >> patientId;
+                        clearScreen();
+
+                        // Check if patient exists
+                        if (patientExists(patients, patientId))
+                        {
+                            searchPatient(patients, patientId);
                         }
+                        else
+                        {
+                            cout << "Patient not found.\n";
+                        }
+                    }
 
                     case 0:
                         break;
 
                     default:
                         cout << "Invalid choice. Please try again.\n";
+                        
                     }
                 } while (patientSubMenuChoice != 0);
                 break;
 
             case 2: // Prescription Management
             {
-                int patientID;
+                string patientID;
                 cout << "Enter patient ID: ";
                 cin >> patientID;
+                clearScreen();
 
                 // Check if the patient exists
                 if (patientExists(patients, patientID))
@@ -212,16 +237,18 @@ int main()
                         cout << "Enter prescription details: ";
                         cin.ignore(); // Clear buffer
                         getline(cin, details);
+                        clearScreen();
 
                         createPrescription(prescriptions, patientID, date, details);
-                        saveDataToFile(users, patients, prescriptions, medications);
+                        saveDataToFile(user, patients, prescriptions, medications);
                         break;
                     }
                     case 2: // Update Prescription
                     {
-                        int prescriptionID;
+                        string prescriptionID;
                         cout << "Enter prescription ID to update: ";
                         cin >> prescriptionID;
+                        clearScreen();
 
                         // Check if the prescription exists
                         if (prescriptionExists(prescriptions, prescriptionID))
@@ -230,30 +257,33 @@ int main()
                             cout << "Enter updated prescription details: ";
                             cin.ignore(); // Clear buffer
                             getline(cin, updatedDetails);
+                            clearScreen();
 
                             updatePrescription(prescriptions, prescriptionID, updatedDetails);
-                            saveDataToFile(users, patients, prescriptions, medications);
+                            saveDataToFile(user, patients, prescriptions, medications);
                         }
 
                         break;
                     }
                     case 3:
-                        {
-                            int prescriptionID;
-                            cout << "Enter prescription ID to search: ";
-                            cin >> prescriptionID;
+                    {
+                        string prescriptionID;
+                        cout << "Enter prescription ID to search: ";
+                        cin >> prescriptionID;
+                        clearScreen();
 
-                            // Check if the prescription exists
-                            if (prescriptionExists(prescriptions, prescriptionID))
-                            {
-                                searchPrescription(prescriptions, prescriptionID);
-                            }
-                            else
-                            {
-                                cout << "Prescription not found.\n";
-                            }
+                        // Check if the prescription exists
+                        if (prescriptionExists(prescriptions, prescriptionID))
+                        {
+                            searchPrescription(prescriptions, prescriptionID);
                         }
+                        else
+                        {
+                            cout << "Prescription not found.\n";
+                        }
+                    }
                     case 0: // Back to Patient Management Menu
+                    clearScreen();
                         break;
                     default:
                         cout << "Invalid choice. Please try again.\n";
@@ -273,12 +303,13 @@ int main()
                 {
                     displayMedicationManagementMenu();
                     cin >> medicationMenuChoice;
+                    clearScreen();
 
                     switch (medicationMenuChoice)
                     {
                     case 1: // Add Medication
                     {
-                        int medicationID;
+                        string medicationID;
                         string medicationName;
                         int quantity;
                         string isuueDate;
@@ -293,14 +324,16 @@ int main()
                         cin >> isuueDate;
                         cout << "Enter expiry date (YYYY-MM-DD): ";
                         cin >> expiryDate;
+                        clearScreen();
 
                         addMedication(medications, medicationID, medicationName, quantity, isuueDate, expiryDate);
-                        saveDataToFile(users, patients, prescriptions, medications);
+                        saveDataToFile(user, patients, prescriptions, medications);
                         break;
                     }
                     case 2: // Update Medication Stock
                     {
-                        int medicationID, newQuantity;
+                        string medicationID; 
+                        int newQuantity;
                         string newName, newIssueDate, newExpiryDate;
                         cout << "Enter medication ID to update stock: ";
                         cin >> medicationID;
@@ -316,9 +349,10 @@ int main()
                             cin >> newIssueDate;
                             cout << "Enter expiry date (YYYY-MM-DD): ";
                             cin >> newExpiryDate;
+                            clearScreen();
 
                             updateMedicationStock(medications, medicationID, newQuantity, newName, newIssueDate, newExpiryDate);
-                            saveDataToFile(users, patients, prescriptions, medications);
+                            saveDataToFile(user, patients, prescriptions, medications);
                         }
                         else
                         {
@@ -328,15 +362,16 @@ int main()
                     }
                     case 3: // Remove Medication
                     {
-                        int medicationID;
+                        string medicationID;
                         cout << "Enter medication ID to remove: ";
                         cin >> medicationID;
+                        clearScreen();
 
                         // Check if medication exists
                         if (medicationExists(medications, medicationID))
                         {
                             removeMedication(medications, medicationID);
-                            saveDataToFile(users, patients, prescriptions, medications);
+                            saveDataToFile(user, patients, prescriptions, medications);
                         }
                         else
                         {
@@ -345,21 +380,30 @@ int main()
                         break;
                     }
                     case 4:
-                        {
-                            int medicationID;
-                            cout << "Enter medication ID to search: ";
-                            cin >> medicationID;
+                    {
+                        string medicationID;
+                        cout << "Enter medication ID to search: ";
+                        cin >> medicationID;
+                        clearScreen();
 
-                            // Check if medication exists
-                            if (medicationExists(medications, medicationID))
+                        // Check if medication exists
+                        if (medicationExists(medications, medicationID))
+                        {
+                            searchMedication(medications, medicationID);
+                            cout<<"press 1 to go back to main menu: ";
+                            int choice;
+                            cin>>choice;
+                            if (choice==1)
                             {
-                                searchMedication(medications, medicationID);
+                                clearScreen();
                             }
-                            else
-                            {
-                                cout << "Medication not found.\n";
-                            }
+                            
                         }
+                        else
+                        {
+                            cout << "Medication not found.\n";
+                        }
+                    }
                     case 0:
                         break;
                     default:
@@ -375,14 +419,28 @@ int main()
                 {
                     displayReportingMenu();
                     cin >> reportingMenuChoice;
+                    clearScreen();
 
                     switch (reportingMenuChoice)
                     {
                     case 1:
                         generateInventoryReport(medications);
+                        cout<<"press 1 to go back to main menu: ";
+                            int choice;
+                            cin>>choice;
+                            if (choice==1)
+                            {
+                                clearScreen();
+                            }
                         break;
                     case 2:
                         generatePatientReport(patients);
+                        cout<<"press 1 to go back to main menu: ";
+                            cin>>choice;
+                            if (choice==1)
+                            {
+                                clearScreen();
+                            }
                         break;
                     case 0:
                         break;
@@ -392,7 +450,7 @@ int main()
                 } while (reportingMenuChoice != 0);
                 break;
 
-                        case 0:
+            case 0:
                 cout << "Exiting the Pharmacy Management System.\n";
                 break;
             default:
